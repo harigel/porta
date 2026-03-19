@@ -52,6 +52,7 @@ interface Props {
     trajectoryId: string,
     stepIndex: number,
     approved: boolean,
+    proposedCommandLine?: string,
   ) => Promise<void>;
   onConfirmOptimistic?: (ids: string[]) => void;
   optimisticMessages?: ChatMessage[];
@@ -133,6 +134,7 @@ function SystemMessage({
     trajectoryId: string,
     stepIndex: number,
     approved: boolean,
+    proposedCommandLine?: string,
   ) => Promise<void>;
 }) {
   const renderedContent = useMemo(

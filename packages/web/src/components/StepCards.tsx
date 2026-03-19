@@ -152,6 +152,7 @@ interface CommandCardProps {
     trajectoryId: string,
     stepIndex: number,
     approved: boolean,
+    proposedCommandLine?: string,
   ) => Promise<void>;
 }
 
@@ -186,7 +187,8 @@ export function CommandCard({ step, onCommandAction }: CommandCardProps) {
     if (!onCommandAction) return;
     setResponded(true);
     try {
-      await onCommandAction(trajectoryId, stepIndex, approved);
+      const proposedCmd = cmd.proposedCommandLine ?? cmd.commandLine ?? cmd.command ?? "";
+      await onCommandAction(trajectoryId, stepIndex, approved, proposedCmd);
     } catch {
       // Request failed — restore buttons so user can retry
       setResponded(false);

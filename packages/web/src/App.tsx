@@ -165,6 +165,7 @@ function ChatView() {
       trajectoryId: string,
       stepIndex: number,
       approved: boolean,
+      proposedCommandLine?: string,
     ) => {
       if (!activeId) return;
       try {
@@ -173,6 +174,7 @@ function ChatView() {
           trajectoryId,
           stepIndex,
           approved,
+          proposedCommandLine,
         );
         triggerSoftRefresh();
         refresh();

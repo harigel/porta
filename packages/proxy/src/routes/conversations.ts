@@ -562,7 +562,7 @@ export function registerConversationRoutes(app: Hono): void {
     const id = c.req.param("id");
     try {
       const body = await c.req.json();
-      const { trajectoryId, stepIndex, approved } = body;
+      const { trajectoryId, stepIndex, approved, proposedCommandLine } = body;
 
       if (!trajectoryId || stepIndex === undefined) {
         return c.json(
@@ -574,8 +574,11 @@ export function registerConversationRoutes(app: Hono): void {
         );
       }
 
-      // Use HandleCascadeUserInteraction with commandAction field.
-      // Same RPC as filePermission, different interaction type.
+      // Use HandleCascadeUserInteraction with "runCommand" interaction type.
+      // Discovered from Antigravity IDE source: the protobuf oneof case is
+      // "runCommand" (not "commandAction" or "runCommandConfirmation").
+      // Inner fields: confirm (bool), proposedCommandLine, submittedCommandLine.
+      const cmdLine = proposedCommandLine ?? "";
       const data = await rpcForConversation(
         "HandleCascadeUserInteraction",
         id,
@@ -584,8 +587,10 @@ export function registerConversationRoutes(app: Hono): void {
           interaction: {
             trajectoryId,
             stepIndex: Number(stepIndex),
-            commandAction: {
-              approved: !!approved,
+            runCommand: {
+              confirm: !!approved,
+              proposedCommandLine: cmdLine,
+              submittedCommandLine: cmdLine,
             },
           },
         },
