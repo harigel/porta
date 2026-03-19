@@ -7,7 +7,14 @@ import {
   waitForExit,
 } from "./common.mjs";
 
+const passHost = process.argv.includes("--host");
+
 const logsDir = ensureLogsDir();
+const webArgs = ["--filter", "@porta/web", "dev"];
+if (passHost) {
+  webArgs.push("--", "--host");
+}
+
 const runners = [
   spawnLoggedProcess(
     "proxy",
@@ -18,7 +25,7 @@ const runners = [
   spawnLoggedProcess(
     "web",
     commandName("pnpm"),
-    ["--filter", "@porta/web", "dev"],
+    webArgs,
     path.join(logsDir, "web.log"),
   ),
 ];

@@ -11,11 +11,19 @@ function toHttpOrigin(host: string, port: string) {
   return `http://${normalizedHost}:${port}`;
 }
 
+function isLoopback(host: string): boolean {
+  const h = host.trim().toLowerCase();
+  return h === "127.0.0.1" || h === "localhost" || h === "::1" || h === "[::1]";
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repoRoot, "");
   const proxyHost = env.PORTA_HOST || process.env.PORTA_HOST || "127.0.0.1";
   const proxyPort = env.PORTA_PORT || process.env.PORTA_PORT || "3170";
+
+  // When PORTA_HOST is a LAN IP, expose Vite to the network as well
+  const exposeToNetwork = !isLoopback(proxyHost);
 
   return {
     plugins: [
@@ -31,6 +39,7 @@ export default defineConfig(({ mode }) => {
     ],
     envDir: repoRoot,
     server: {
+      host: exposeToNetwork ? true : undefined,
       proxy: {
         "/api": {
           target: toHttpOrigin(proxyHost, proxyPort),
